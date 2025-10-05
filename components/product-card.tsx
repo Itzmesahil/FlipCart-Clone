@@ -14,9 +14,14 @@ export function ProductCard({ product }: { product: Product }) {
       </CardHeader>
       <CardContent className="p-3">
         <img
-          src={`/placeholder.svg?height=160&width=240&query=product%20image`}
+          src={
+            product.imageUrl && product.imageUrl.length > 0
+              ? product.imageUrl
+              : `/placeholder.svg?height=160&width=240&query=product%20image`
+          }
           alt={product.title}
           className="h-40 w-full rounded-md object-cover"
+          decoding="async"
         />
         <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{product.description}</p>
         <div className="mt-3 font-semibold">₹{product.price.toLocaleString()}</div>

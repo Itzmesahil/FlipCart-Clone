@@ -44,3 +44,9 @@ export function getDb() {
   }
   return globalThis.__mysql_pool!
 }
+
+export async function query<T = any>(sql: string, params: any[] = []) {
+  const pool = getDb()
+  const [rows] = await pool.query(sql, params)
+  return rows as T
+}

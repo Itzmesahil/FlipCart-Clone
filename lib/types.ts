@@ -4,6 +4,7 @@ export type Product = {
   description: string
   category: string
   price: number
+  imageUrl?: string
 }
 
 export type CartItem = { productId: string; qty: number }

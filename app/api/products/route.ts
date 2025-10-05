@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { dbGetProducts, dbGetDistinctCategories } from "@/lib/data"
+import { dbGetProducts, dbGetDistinctCategories, dbCreateProduct } from "@/lib/data"
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
@@ -22,4 +22,28 @@ export async function GET(req: NextRequest) {
   })
 
   return NextResponse.json(list)
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json()
+    // accept either "title" or "name"
+    const title = (body.title ?? body.name ?? "").toString().trim()
+    if (!title) return NextResponse.json({ error: "Title is required" }, { status: 400 })
+
+    const priceNum = Number.parseFloat(String(body.price ?? 0))
+    const price = Number.isFinite(priceNum) ? priceNum : 0
+
+    const product = await dbCreateProduct({
+      title,
+      description: (body.description ?? "").toString(),
+      category: (body.category ?? "Misc").toString(),
+      price,
+      imageUrl: typeof body.imageUrl === "string" ? body.imageUrl : undefined, // supports https:// or data:image/*
+    })
+
+    return NextResponse.json(product, { status: 201 })
+  } catch (e) {
+    return NextResponse.json({ error: "Invalid payload" }, { status: 400 })
+  }
 }

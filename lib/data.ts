@@ -11,6 +11,7 @@ export const products: Product[] = [
     description: "Powerful 5G smartphone with AMOLED display and 128GB storage.",
     category: "Mobiles",
     price: 19999,
+    imageUrl: "https://example.com/smartphone_xyz_5g.jpg",
   },
   {
     id: "p2",
@@ -18,6 +19,7 @@ export const products: Product[] = [
     description: "Over-ear, long battery life, deep bass and clear mids.",
     category: "Audio",
     price: 4999,
+    imageUrl: "https://example.com/noise_cancelling_headphones.jpg",
   },
   {
     id: "p3",
@@ -25,6 +27,7 @@ export const products: Product[] = [
     description: "RTX graphics, 16GB RAM, 512GB SSD for high FPS gaming.",
     category: "Laptops",
     price: 79999,
+    imageUrl: "https://example.com/gaming_laptop_15.jpg",
   },
   {
     id: "p4",
@@ -32,6 +35,7 @@ export const products: Product[] = [
     description: "Keeps beverages hot or cold for hours, 1L capacity.",
     category: "Home & Kitchen",
     price: 899,
+    imageUrl: "https://example.com/stainless_steel_water_bottle.jpg",
   },
   {
     id: "p5",
@@ -39,6 +43,7 @@ export const products: Product[] = [
     description: "Portable, waterproof, and punchy sound.",
     category: "Audio",
     price: 3299,
+    imageUrl: "https://example.com/wireless_bluetooth_speaker.jpg",
   },
   {
     id: "p6",
@@ -46,6 +51,7 @@ export const products: Product[] = [
     description: "Tactile switches, per-key RGB, compact 75% layout.",
     category: "Computers",
     price: 5999,
+    imageUrl: "https://example.com/mechanical_keyboard.jpg",
   },
 ]
 
@@ -120,7 +126,7 @@ export async function dbGetProducts(filters: ProductFilters = {}): Promise<Produ
     args.push(filters.maxPrice)
   }
 
-  const sql = `SELECT id, title, description, category, price FROM products${
+  const sql = `SELECT id, title, description, category, price, image_url AS imageUrl FROM products${
     where.length ? " WHERE " + where.join(" AND ") : ""
   } ORDER BY id ASC`
   const [rows] = await db.query(sql, args)
@@ -132,7 +138,7 @@ export async function dbGetProductsByIds(ids: string[]): Promise<Map<string, Pro
   const db = getDb()
   const placeholders = ids.map(() => "?").join(",")
   const [rows] = await db.query(
-    `SELECT id, title, description, category, price FROM products WHERE id IN (${placeholders})`,
+    `SELECT id, title, description, category, price, image_url AS imageUrl FROM products WHERE id IN (${placeholders})`,
     ids,
   )
   const list = rows as Product[]
@@ -209,4 +215,38 @@ export async function dbGetOrdersForUser(userId: string): Promise<Order[]> {
     if (entry) entry.items.push({ productId: it.productId, qty: it.qty, price: it.price })
   }
   return Array.from(grouped.values())
+}
+
+export type ProductCreateInput = {
+  title: string
+  description?: string
+  category?: string
+  price: number
+  imageUrl?: string
+}
+
+export async function dbCreateProduct(input: ProductCreateInput): Promise<Product> {
+  const id = "p_" + Math.random().toString(36).slice(2, 10)
+  const row: Product = {
+    id,
+    title: input.title,
+    description: input.description || "",
+    category: input.category || "Misc",
+    price: input.price,
+    imageUrl: input.imageUrl,
+  }
+
+  try {
+    const db = getDb()
+    await db.query(
+      "INSERT INTO products (id, title, description, category, price, image_url) VALUES (?, ?, ?, ?, ?, ?)",
+      [row.id, row.title, row.description, row.category, row.price, row.imageUrl || null],
+    )
+    return row
+  } catch (err) {
+    // If DB is not available, fall back to in-memory for demo
+    // console.log("[v0] dbCreateProduct fallback:", err)
+    products.push(row)
+    return row
+  }
 }

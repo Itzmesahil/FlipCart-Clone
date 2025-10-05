@@ -1,5 +1,4 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+export default {
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -7,8 +6,9 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "blob.v0.app" },
+    ],
     unoptimized: true,
   },
 }
-
-export default nextConfig
