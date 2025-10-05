@@ -16,3 +16,5 @@ export type Order = {
   total: number
   createdAt: string
 }
+
+export type PaymentMethod = "netbanking" | "cod" | "credit" | "debit" | "upi"

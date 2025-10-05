@@ -24,6 +24,35 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const contentType = req.headers.get("content-type") || ""
+  let body: any = null
+  if (contentType.includes("application/json")) {
+    try {
+      body = await req.json()
+    } catch {
+      body = null
+    }
+  }
+
+  // Test flow: allow placing an order without auth if explicitly marked as test
+  if (body?.test === true) {
+    const now = new Date().toISOString()
+    const id = `test_${Math.random().toString(36).slice(2, 10)}`
+    const res = NextResponse.json({
+      id,
+      userId: "test-user",
+      items: Array.isArray(body.items) ? body.items : [],
+      total: Number(body.total) || 0,
+      paymentMethod: body.paymentMethod || "cod",
+      createdAt: now,
+      test: true,
+      message: "This is testing, created for test. Thanks for testing in all payment options.",
+    })
+    // clear cart cookie (immediately expire)
+    res.cookies.set("cart", "[]", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 0 })
+    return res
+  }
+
   const token = req.cookies.get("auth")?.value
   if (!token) return NextResponse.json({ message: "Login required" }, { status: 401 })
   try {

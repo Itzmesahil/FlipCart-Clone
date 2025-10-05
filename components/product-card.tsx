@@ -20,6 +20,9 @@ export function ProductCard({ product }: { product: Product }) {
               : `/placeholder.svg?height=160&width=240&query=product%20image`
           }
           alt={product.title}
+          width={240}
+          height={160}
+          loading="lazy"
           className="h-40 w-full rounded-md object-cover"
           decoding="async"
         />

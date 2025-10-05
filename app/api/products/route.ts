@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { dbGetProducts, dbGetDistinctCategories, dbCreateProduct } from "@/lib/data"
+import { ALL_PRODUCTS } from "@/lib/seed-products"
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
@@ -14,14 +15,39 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(cats)
   }
 
-  const list = await dbGetProducts({
-    category,
-    q,
-    minPrice,
-    maxPrice,
-  })
+  try {
+    const list = await dbGetProducts({
+      category,
+      q,
+      minPrice,
+      maxPrice,
+    })
 
-  return NextResponse.json(list)
+    if (!Array.isArray(list) || list.length === 0) {
+      // Map seed to Product shape expected by UI
+      const fallback = ALL_PRODUCTS.map((p) => ({
+        id: p.id,
+        title: p.name,
+        description: "",
+        category: p.category,
+        price: p.price,
+        imageUrl: p.imageUrl,
+      }))
+      return NextResponse.json(fallback)
+    }
+
+    return NextResponse.json(list)
+  } catch {
+    const fallback = ALL_PRODUCTS.map((p) => ({
+      id: p.id,
+      title: p.name,
+      description: "",
+      category: p.category,
+      price: p.price,
+      imageUrl: p.imageUrl,
+    }))
+    return NextResponse.json(fallback)
+  }
 }
 
 export async function POST(req: NextRequest) {

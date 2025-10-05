@@ -4,6 +4,7 @@ import useSWR from "swr"
 import { fetcher } from "@/lib/fetcher"
 import type { Product } from "@/lib/types"
 import { Button } from "@/components/ui/button"
+import Link from "next/link"
 
 type CartState = { items: Array<{ productId: string; qty: number }> }
 
@@ -29,9 +30,16 @@ export default function CartPage() {
           <div key={it.productId} className="flex items-center justify-between rounded-lg border bg-card p-4">
             <div className="flex items-center gap-4">
               <img
-                src={`/placeholder.svg?height=72&width=72&query=cart%20item`}
+                src={
+                  it.product?.imageUrl && it.product.imageUrl.length > 0
+                    ? it.product.imageUrl
+                    : `/placeholder.svg?height=80&width=80&query=cart%20item`
+                }
                 alt={it.product?.title || "Product"}
-                className="h-18 w-18 rounded object-cover"
+                width={80}
+                height={80}
+                loading="lazy"
+                className="h-20 w-20 rounded object-cover"
               />
               <div>
                 <div className="font-medium">{it.product?.title}</div>
@@ -89,17 +97,9 @@ export default function CartPage() {
           </div>
         )}
         {items.length > 0 && (
-          <Button
-            className="w-full"
-            onClick={async () => {
-              const res = await fetch("/api/orders", { method: "POST" })
-              if (res.ok) {
-                window.location.href = "/orders"
-              }
-            }}
-          >
-            Place Order
-          </Button>
+          <Link href="/checkout" className="w-full">
+            <Button className="w-full">Proceed to Checkout</Button>
+          </Link>
         )}
       </div>
     </main>
